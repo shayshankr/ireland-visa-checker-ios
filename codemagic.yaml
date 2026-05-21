@@ -1,0 +1,31 @@
+workflows:
+  ios-release:
+    name: Ireland Visa Checker - iOS Release
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+
+    environment:
+      flutter: stable
+      xcode: latest
+      cocoapods: default
+
+    scripts:
+      - name: Get Flutter packages
+        script: flutter pub get
+
+      - name: Install pods
+        script: |
+          find . -name "Podfile" -execdir pod install \;
+
+      - name: Flutter analyze
+        script: flutter analyze --no-fatal-infos
+
+      - name: Build iOS (no code signing)
+        script: |
+          flutter build ios --release --no-codesign \
+            --build-name=1.0.0 \
+            --build-number=1
+
+    artifacts:
+      - build/ios/archive/*.xcarchive
+      - /tmp/xcodebuild_logs/*.log
